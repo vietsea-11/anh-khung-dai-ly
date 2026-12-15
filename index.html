@@ -270,6 +270,11 @@ function qrMatrix(text){
   }
   function setErr(t){ document.getElementById("err").textContent = t; }
 
+  // Khung 9:16 cho video của mọi đại lý; ảnh 9:16 chỉ mở cho AgriCMT
+  function allow916(){ return mode === "video" || (cur && cur.id === "agricmt"); }
+  function fmtVis(){
+    var bt = document.querySelector('#fmt button[data-f="9x16"]'); if (bt) bt.style.display = allow916() ? "" : "none";
+  }
   function showDealer(id){
     cur = DEALERS[id]; cur.id = id;
     Promise.all([loadImg(cur.logo), loadImg(cur.icon)]).then(function(r){
@@ -284,7 +289,8 @@ function qrMatrix(text){
       var pb = document.getElementById("posts"); if (pb) pb.textContent = "";
       photo = null; ox = oy = 0; z = 1; zoomEl.value = 1; zoomEl.disabled = true;
       document.getElementById("result").style.display = "none"; setErr("");
-      draw(vctx);
+      fmtVis();
+      if (!allow916() && fmt === "9x16") setFormat("1x1"); else draw(vctx);
     });
   }
   function route(){
@@ -464,8 +470,8 @@ function qrMatrix(text){
     el("make").textContent = v ? "Tạo video" : "Tạo ảnh";
     el("save").textContent = v ? "Lưu video về máy" : "Lưu ảnh về máy";
     el("savenote").textContent = v ? "Nếu không lưu được trực tiếp: nhấn giữ vào video (điện thoại) hoặc bấm chuột phải (máy tính) rồi chọn lưu." : "Nếu không lưu được trực tiếp: nhấn giữ vào ảnh (điện thoại) hoặc bấm chuột phải (máy tính) rồi chọn \"Lưu ảnh\".";
-    document.querySelector('#fmt button[data-f="9x16"]').style.display = v ? "" : "none";
-    if (!v && fmt === "9x16") setFormat("1x1"); else if (cur) draw(vctx);
+    fmtVis();
+    if (!allow916() && fmt === "9x16") setFormat("1x1"); else if (cur) draw(vctx);
   }
   Array.prototype.forEach.call(document.querySelectorAll("#mode button"), function(b){
     b.addEventListener("click", function(){ setMode(b.getAttribute("data-m")); });
